@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In & Sign Up - VynLova</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-green: #10b981;
+      --primary-green-dark: #059669;
+      --dark-navy: #0f172a;
+      --slate-text: #334155;
+      --muted-text: #64748b;
+      --border-soft: #e2e8f0;
+      --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.12) 0%, transparent 40%),
+        linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      color: var(--dark-navy);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top Navigation Bar */
+    .navbar {
+      width: 100%;
+      height: 76px;
+      background: linear-gradient(90deg, #3b0764 0%, #1e1b4b 45%, #065f46 82%, #10b981 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .hamburger {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 42px;
+      height: 42px;
+      gap: 5px;
+      transition: var(--transition);
+    }
+
+    .hamburger:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: scale(1.05);
+    }
+
+    .hamburger span {
+      display: block;
+      width: 22px;
+      height: 2.5px;
+      background-color: #ffffff;
+      border-radius: 2px;
+      transition: var(--transition);
+    }
+
+    .hamburger.active span:nth-child(1) {
+      transform: translateY(7.5px) rotate(45deg);
+    }
+
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .hamburger.active span:nth-child(3) {
+      transform: translateY(-7.5px) rotate(-45deg);
+    }
+
+    /* Unchanged VynLova Logo */
+    .vynlova-logo {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .v-box {
+      width: 42px;
+      height: 44px;
+      background: linear-gradient(180deg, #dcf4ff 0%, #8eb4ff 100%);
+      border-radius: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .v-box span {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 26px;
+      color: #000000;
+      line-height: 1;
+    }
+
+    .divider {
+      width: 2px;
+      height: 48px;
+      background-color: rgba(255, 255, 255, 0.75);
+      border-radius: 2px;
+    }
+
+    .brand-name {
+      font-family: 'Arial Black', 'Segoe UI', Impact, sans-serif;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: baseline;
+      user-select: none;
+    }
+
+    .brand-text {
+      background: linear-gradient(90deg, #38bdf8 0%, #2dd4bf 50%, #86efac 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-dot {
+      color: #c084fc;
+      margin-left: 1px;
+    }
+
+    .home-btn {
+      background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+      color: #065f46;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 10px 22px;
+      border-radius: 50px;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      transition: var(--transition);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .home-btn:hover {
+      transform: translateY(-2px);
+      background: #ffffff;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+    }
+
+    /* Drawer Menu */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 998;
+    }
+
+    .drawer-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 76px;
+      left: -280px;
+      width: 270px;
+      height: calc(100vh - 76px);
+      background: rgba(15, 23, 42, 0.97);
+      backdrop-filter: blur(16px);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: left 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+      z-index: 999;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .drawer.open {
+      left: 0;
+    }
+
+    .drawer a {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer a::after {
+      content: '→';
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: var(--transition);
+    }
+
+    .drawer a:hover {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.05) 100%);
+      color: #34d399;
+      padding-left: 20px;
+    }
+
+    .drawer a:hover::after {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Main Auth Container */
+    .auth-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 48px 18px;
+      position: relative;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 450px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 26px;
+      padding: 32px 28px 36px;
+      box-shadow:
+        0 24px 60px rgba(15, 23, 42, 0.09),
+        0 2px 8px rgba(15, 23, 42, 0.04);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #6366f1 0%, #10b981 55%, #38bdf8 100%);
+    }
+
+    /* Top Tab Switcher */
+    .tab-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 6px;
+      border-radius: 14px;
+      gap: 6px;
+      margin-bottom: 26px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted-text);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .tab-btn:hover:not(.active) {
+      color: var(--dark-navy);
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #065f46;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    .auth-badge {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 50px;
+      margin-bottom: 10px;
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .auth-header h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--dark-navy);
+      margin-bottom: 6px;
+      letter-spacing: -0.3px;
+    }
+
+    .auth-header p {
+      font-size: 14px;
+      color: var(--muted-text);
+    }
+
+    .alert-box {
+      display: none;
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .alert-box.error {
+      display: block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .alert-box.success {
+      display: block;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .auth-form {
+      display: none;
+      flex-direction: column;
+      gap: 17px;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .auth-form.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12.5px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--dark-navy);
+      background: #f8fafc;
+      transition: var(--transition);
+    }
+
+    .form-group input.has-toggle {
+      padding-right: 64px;
+    }
+
+    .form-group input:hover {
+      border-color: #94a3b8;
+      background: #ffffff;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--primary-green);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 10px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 5px 9px;
+      transition: var(--transition);
+    }
+
+    .toggle-pass:hover {
+      color: var(--dark-navy);
+      background: #e2e8f0;
+    }
+
+    .submit-btn {
+      margin-top: 6px;
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary-green-dark) 0%, var(--primary-green) 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+      transition: var(--transition);
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(16, 185, 129, 0.38);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .switch-hint {
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--muted-text);
+      margin-top: 4px;
+    }
+
+    .switch-hint button {
+      background: none;
+      border: none;
+      color: var(--primary-green-dark);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      border-bottom: 1.5px solid rgba(5, 150, 105, 0.35);
+      padding-bottom: 1px;
+      font-size: 13.5px;
+      transition: var(--transition);
+    }
+
+    .switch-hint button:hover {
+      color: #065f46;
+      border-bottom-color: #065f46;
+    }
+
+    .footer {
+      background: var(--dark-navy);
+      color: #94a3b8;
+      text-align: center;
+      padding: 22px 20px;
+      font-size: 13px;
+      border-top: 4px solid var(--primary-green);
+    }
+
+    @media (max-width: 520px) {
+      .navbar {
+        padding: 0 14px;
+      }
+      .vynlova-logo {
+        gap: 8px;
+      }
+      .v-box {
+        width: 36px;
+        height: 38px;
+      }
+      .v-box span {
+        font-size: 22px;
+      }
+      .divider {
+        height: 40px;
+      }
+      .brand-name {
+        font-size: 20px;
+      }
+      .home-btn {
+        padding: 8px 15px;
+        font-size: 12.5px;
+      }
+      .auth-wrapper {
+        padding: 32px 14px;
+      }
+      .auth-card {
+        padding: 26px 18px 28px;
+        border-radius: 22px;
+      }
+      .auth-header h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-left">
+      <button class="hamburger" id="menuBtn" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <a href="index.html" class="vynlova-logo">
+        <div class="v-box">
+          <span>V</span>
+        </div>
+        <div class="divider"></div>
+        <div class="brand-name">
+          <span class="brand-text">VynLova</span><span class="brand-dot">.</span>
+        </div>
+      </a>
+    </div>
+
+    <a href="index.html" class="home-btn">Home</a>
+  </header>
+
+  <!-- Drawer Backdrop & Sidebar Menu -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <nav class="drawer" id="sideDrawer">
+    <a href="index.html">Social</a>
+    <a href="connect.html">Connect</a>
+    <a href="earth.html">Earth</a>
+    <a href="green-ai.html">Green AI</a>
+    <a href="insight.html">Insight</a>
+    <a href="explore.html">Explore</a>
+    <a href="safety.html">Safety</a>
+    <a href="studio.html">Studio</a>
+  </nav>
+
+  <!-- Main Auth Card -->
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <!-- Top Tab Switcher -->
+      <div class="tab-switcher" role="tablist">
+        <button class="tab-btn active" id="tabSignIn" role="tab" aria-selected="true" onclick="switchTab('signin')">Sign In</button>
+        <button class="tab-btn" id="tabSignUp" role="tab" aria-selected="false" onclick="switchTab('signup')">Sign Up</button>
+      </div>
+
+      <div class="auth-header">
+        <span class="auth-badge" id="authBadge">Member Access</span>
+        <h1 id="authTitle">Welcome Back</h1>
+        <p id="authSubtitle">Sign in to continue to VynLova</p>
+      </div>
+
+      <div class="alert-box" id="alertBox"></div>
+
+      <!-- Tab 1: Sign In Form -->
+      <form class="auth-form active" id="signInForm">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <div class="input-wrap">
+            <input type="email" id="loginEmail" placeholder="you@example.com" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <div class="input-wrap">
+            <input type="password" class="has-toggle" id="loginPassword" placeholder="Enter your password" required>
+            <button type="button" class="toggle-pass" onclick="togglePassword('loginPassword', this)">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="signInBtn">Sign In</button>
+
+        <p class="switch-hint">
+          New to VynLova? <button type="button" onclick="switchTab('signup')">Sign Up</button>
+        </p>
+      </form>
+
+      <!-- Tab 2: Sign Up Form -->
+      <form class="auth-form" id="signUpForm">
+        <div class="form-group">
+          <label for="regUsername">Username</label>
+          <div class="input-wrap">
+            <input type="text" id="regUsername" placeholder="Choose a username" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <div class="input-wrap">
+            <input type="email" id="regEmail" placeholder="you@example.com" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regPassword">Password</label>
+          <div class="input-wrap">
+            <input type="password" class="has-toggle" id="regPassword" placeholder="Create a password (min. 6 chars)" minlength="6" required>
+            <button type="button" class="toggle-pass" onclick="togglePassword('regPassword', this)">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="signUpBtn">Sign Up</button>
+
+        <p class="switch-hint">
+          Already have an account? <button type="button" onclick="switchTab('signin')">Sign In</button>
+        </p>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 VynLova. Connect Today. Shape Tomorrow.</p>
+  </footer>
+
+  <script>
+    const menuBtn = document.getElementById('menuBtn');
+    const sideDrawer = document.getElementById('sideDrawer');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+
+    function toggleMenu() {
+      menuBtn.classList.toggle('active');
+      sideDrawer.classList.toggle('open');
+      drawerOverlay.classList.toggle('active');
+    }
+
+    menuBtn.addEventListener('click', toggleMenu);
+    drawerOverlay.addEventListener('click', toggleMenu);
+
+    const tabSignIn = document.getElementById('tabSignIn');
+    const tabSignUp = document.getElementById('tabSignUp');
+    const signInForm = document.getElementById('signInForm');
+    const signUpForm = document.getElementById('signUpForm');
+    const authBadge = document.getElementById('authBadge');
+    const authTitle = document.getElementById('authTitle');
+    const authSubtitle = document.getElementById('authSubtitle');
+    const alertBox = document.getElementById('alertBox');
+
+    function clearAlert() {
+      alertBox.className = 'alert-box';
+      alertBox.textContent = '';
+    }
+
+    function showAlert(type, message) {
+      alertBox.className = `alert-box ${type}`;
+      alertBox.textContent = message;
+    }
+
+    function switchTab(mode) {
+      clearAlert();
+      const isSignIn = mode === 'signin';
+
+      tabSignIn.classList.toggle('active', isSignIn);
+      tabSignIn.setAttribute('aria-selected', isSignIn);
+      tabSignUp.classList.toggle('active', !isSignIn);
+      tabSignUp.setAttribute('aria-selected', !isSignIn);
+
+      signInForm.classList.toggle('active', isSignIn);
+      signUpForm.classList.toggle('active', !isSignIn);
+
+      if (isSignIn) {
+        authBadge.textContent = 'Member Access';
+        authTitle.textContent = 'Welcome Back';
+        authSubtitle.textContent = 'Sign in to continue to VynLova';
+      } else {
+        authBadge.textContent = 'Create Account';
+        authTitle.textContent = 'Join VynLova';
+        authSubtitle.textContent = 'Create an account to connect and shape tomorrow';
+      }
+    }
+
+    // URL query ?mode=signup থাকলে সরাসরি দ্বিতীয় ট্যাব খুলবে
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'signup') {
+      switchTab('signup');
+    }
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    // Sign In Handler
+    signInForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlert();
+
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('signInBtn');
+
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+          showAlert('error', data.error || 'Sign in failed. Please check your credentials.');
+        } else {
+          localStorage.setItem('vynlova_user', JSON.stringify(data.user));
+          showAlert('success', 'Signed in successfully! Redirecting...');
+          setTimeout(() => {
+            window.location.href = 'studio.html';
+          }, 800);
+        }
+      } catch (err) {
+        showAlert('error', 'Network error. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    });
+
+    // Sign Up Handler
+    signUpForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlert();
+
+      const username = document.getElementById('regUsername').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const btn = document.getElementById('signUpBtn');
+
+      btn.disabled = true;
+      btn.textContent = 'Creating account...';
+
+      try {
+        const res = await fetch('/api/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+          showAlert('error', data.error || 'Could not create account.');
+        } else {
+          localStorage.setItem('vynlova_user', JSON.stringify(data.user));
+          showAlert('success', 'Account created! Redirecting...');
+          setTimeout(() => {
+            window.location.href = 'studio.html';
+          }, 800);
+        }
+      } catch (err) {
+        showAlert('error', 'Network error. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign Up';
+      }
+    });
+  </script>
+
+</body>
+</html>
