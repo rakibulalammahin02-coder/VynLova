@@ -95,7 +95,7 @@
       transform: translateY(-7.5px) rotate(-45deg);
     }
 
-    /* Custom VynLova Logo (Scaled cleanly from your design) */
+    /* Custom VynLova Logo */
     .vynlova-logo {
       display: inline-flex;
       justify-content: center;
@@ -155,7 +155,7 @@
       margin-left: 1px;
     }
 
-    /* Sign Up Button */
+    /* Sign Up / Auth Button */
     .signup-btn {
       background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
       color: #065f46;
@@ -167,6 +167,7 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
       transition: var(--transition);
       border: 1px solid rgba(255, 255, 255, 0.8);
+      white-space: nowrap;
     }
 
     .signup-btn:hover {
@@ -625,8 +626,8 @@
         <span></span>
       </button>
 
-      <!-- Replaced VynLova Logo -->
-      <a href="/" class="vynlova-logo">
+      <!-- VynLova Logo -->
+      <a href="index.html" class="vynlova-logo">
         <div class="v-box">
           <span>V</span>
         </div>
@@ -637,20 +638,20 @@
       </a>
     </div>
 
-    <a href="/studio" class="signup-btn">Sign Up</a>
+    <a href="auth.html?mode=signup" class="signup-btn" id="navAuthBtn">Sign Up</a>
   </header>
 
   <!-- Drawer Backdrop & Sidebar Menu -->
   <div class="drawer-overlay" id="drawerOverlay"></div>
   <nav class="drawer" id="sideDrawer">
-    <a href="/">Social</a>
-    <a href="/connect">Connect</a>
-    <a href="/earth">Earth</a>
-    <a href="/green-ai">Green AI</a>
-    <a href="/insight">Insight</a>
-    <a href="/explore">Explore</a>
-    <a href="/safety">Safety</a>
-    <a href="/studio">Studio</a>
+    <a href="index.html">Social</a>
+    <a href="connect.html">Connect</a>
+    <a href="earth.html">Earth</a>
+    <a href="green-ai.html">Green AI</a>
+    <a href="insight.html">Insight</a>
+    <a href="explore.html">Explore</a>
+    <a href="safety.html">Safety</a>
+    <a href="auth.html">Account / Auth</a>
   </nav>
 
   <!-- Hero Section 1 -->
@@ -658,7 +659,7 @@
     <span class="hero-badge">Sustainable Future Network</span>
     <h1>Connect Today.<br>Shape Tomorrow.</h1>
     <p class="hero-subtitle">Join a global community dedicated to conscious innovation, clean technology, and measurable climate action.</p>
-    <a href="/studio" class="connect-btn">
+    <a href="auth.html" class="connect-btn" id="heroConnectBtn">
       <span>Connect With Us</span>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
     </a>
@@ -752,6 +753,25 @@
 
     menuBtn.addEventListener('click', toggleMenu);
     drawerOverlay.addEventListener('click', toggleMenu);
+
+    // Sync logged-in user state from auth.html
+    const navAuthBtn = document.getElementById('navAuthBtn');
+    const heroConnectBtn = document.getElementById('heroConnectBtn');
+
+    try {
+      const rawUser = localStorage.getItem('vynlova_user');
+      if (rawUser) {
+        const user = JSON.parse(rawUser);
+        if (user && user.username) {
+          navAuthBtn.textContent = `@${user.username}`;
+          navAuthBtn.href = 'studio.html';
+          heroConnectBtn.querySelector('span').textContent = 'Go To Studio';
+          heroConnectBtn.href = 'studio.html';
+        }
+      }
+    } catch (e) {
+      // Ignore storage parse error
+    }
   </script>
 
 </body>
