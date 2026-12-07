@@ -294,7 +294,7 @@
       fill: #0f172a;
     }
 
-    /* Second Green Segment: Earth 24h Sharers (Profile Pic + Name Below) */
+    /* Second Green Segment: Always shows Add (+) circle + active 24h Earth sharers */
     .earth-strip-bar {
       background: var(--feed-green);
       padding: 10px 16px 14px;
@@ -310,10 +310,6 @@
       display: none;
     }
 
-    .earth-strip-bar.empty {
-      display: none;
-    }
-
     .earth-user-item {
       display: flex;
       flex-direction: column;
@@ -322,6 +318,30 @@
       width: 68px;
       flex-shrink: 0;
       cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+
+    .earth-add-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px dashed #ffffff;
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .earth-user-item:hover .earth-add-circle {
+      background: rgba(255, 255, 255, 0.32);
+      transform: scale(1.04);
     }
 
     .earth-avatar-ring {
@@ -626,8 +646,8 @@
       </button>
     </section>
 
-    <!-- Second Green Row: 24h Earth Sharers (Populated from /functions/sender/send_earth) -->
-    <section class="earth-strip-bar empty" id="earthSharersStrip" aria-label="Earth 24h Sharers"></section>
+    <!-- Second Green Row: Always-present Add (+) button + active 24h Earth sharers -->
+    <section class="earth-strip-bar" id="earthSharersStrip" aria-label="Earth 24h Sharers"></section>
 
     <!-- Posts Feed (Friends first, then Public via /functions/sender/send_post) -->
     <section class="feed-list" id="feedList" aria-label="Posts Feed"></section>
@@ -693,10 +713,21 @@
       };
     }
 
-    // Render Earth sharers who shared within last 24 hours (IDs come from /functions/sender/send_earth)
+    function handleAddEarthDemo() {
+      showToast('Add Earth share (demo)');
+    }
+
+    // Render always-present Add (+) circle + Earth sharers who shared within last 24 hours
     function renderEarthSharers(items) {
       const strip = document.getElementById('earthSharersStrip');
       const now = Date.now();
+
+      const addButtonHtml = `
+        <button type="button" class="earth-user-item" onclick="handleAddEarthDemo()" aria-label="Add Earth share">
+          <div class="earth-add-circle">+</div>
+          <span class="earth-user-name">Add</span>
+        </button>
+      `;
 
       const activeEntries = (Array.isArray(items) ? items : []).filter((entry) => {
         const userId = typeof entry === 'string' ? entry : (entry.id || entry.user_id || entry.profile_id);
@@ -705,14 +736,7 @@
         return Boolean(userId) && !Number.isNaN(sharedAtMs) && (now - sharedAtMs) <= TWENTY_FOUR_HOURS_MS;
       });
 
-      if (!activeEntries.length) {
-        strip.classList.add('empty');
-        strip.innerHTML = '';
-        return;
-      }
-
-      strip.classList.remove('empty');
-      strip.innerHTML = activeEntries.map((entry) => {
+      const sharersHtml = activeEntries.map((entry) => {
         const userId = typeof entry === 'string' ? entry : (entry.id || entry.user_id || entry.profile_id);
         const profile = findProfile(userId);
         const name = profile.name || profile.full_name || profile.username || String(userId);
@@ -729,6 +753,8 @@
           </div>
         `;
       }).join('');
+
+      strip.innerHTML = addButtonHtml + sharersHtml;
     }
 
     // Close all 3-dot menus
@@ -843,7 +869,10 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({})
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          renderEarthSharers([]);
+          return;
+        }
         const data = await res.json();
         const sharers = data.sharers || data.ids || data.items || [];
         renderEarthSharers(sharers);
@@ -878,6 +907,7 @@
     });
 
     renderCurrentUserAvatar();
+    renderEarthSharers([]);
     loadEarthSharers();
     loadPostsFeed();
   </script>
