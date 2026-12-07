@@ -678,6 +678,7 @@
     const SETUP_KEY = 'm1a2h3i4n5';
     const HASHER_ENDPOINT = '/functions/hasher/hash_password';
     const MATCHER_ENDPOINT = '/functions/matcher/match';
+    const SIGNUP_ENDPOINT = '/sender/send_signup';
 
     const menuBtn = document.getElementById('menuBtn');
     const sideDrawer = document.getElementById('sideDrawer');
@@ -750,7 +751,7 @@
       }
     }
 
-    // Step 1 -> hash_password.py, Step 2 -> match.py -> signal ("admin" | "user" | "none")
+    // Sign In Flow: hash_password.py -> match.py -> signal ("admin" | "user" | "none")
     signInForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearAlert();
@@ -763,7 +764,6 @@
       btn.textContent = 'Signing in...';
 
       try {
-        // 1. Send password + setup key to hash_password.py
         const hashRes = await fetch(HASHER_ENDPOINT, {
           method: 'POST',
           headers: {
@@ -783,7 +783,6 @@
           return;
         }
 
-        // 2. Send username (from auth.html) + pass_hash (from hash_password.py) to match.py
         const matchRes = await fetch(MATCHER_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -828,7 +827,7 @@
       }
     });
 
-    // Sign Up Handler (Full Name + Username + Password)
+    // Sign Up Flow: collect form data -> /sender/send_signup -> save in DB with role "user"
     signUpForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearAlert();
@@ -842,24 +841,34 @@
       btn.textContent = 'Creating account...';
 
       try {
-        const res = await fetch('/api/signup', {
+        const res = await fetch(SIGNUP_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ full_name, username, password })
+          body: JSON.stringify({
+            full_name,
+            username,
+            password,
+            role: 'user'
+          })
         });
         const data = await res.json();
 
         if (!res.ok || !data.ok) {
           showAlert('error', data.error || 'Could not create profile.');
         } else {
-          localStorage.setItem('vynlova_user', JSON.stringify(data.user));
-          showAlert('success', `Profile created! ID: ${data.user.profile_id}`);
+          const newUser = {
+            ...(data.user || { full_name, username }),
+            role: 'user'
+          };
+          localStorage.setItem('vynlova_user', JSON.stringify(newUser));
+          localStorage.setItem('vynlova_role_signal', 'user');
+          showAlert('success', `Profile created (role: user)! ID: ${newUser.profile_id || 'N/A'}`);
           setTimeout(() => {
             window.location.href = 'studio.html';
           }, 800);
         }
       } catch (err) {
-        showAlert('error', 'Network error. Please try again.');
+        showAlert('error', 'Network error while sending sign up data.');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Sign Up';
